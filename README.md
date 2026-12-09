@@ -120,7 +120,7 @@ app/                  Android module (Compose shell + WebView)
     data/             DataStore preferences and reading progress
     ui/               reader, settings and playground screens
     update/           GitHub Releases check
-scripts/              build the book bundle and validate content
+scripts/              build the book bundle, validate content and drive a device
 toolchain/            pinned Termux packages and the packaging script
 docs/                 design notes
 ```
@@ -136,6 +136,15 @@ python scripts/check-content.py
 The JVM tests cover the command parser, the path sandbox and the registry,
 including escape attempts. The content checker compiles every complete Python
 block and validates the quiz TOMLs.
+
+`scripts/device-inspect.py` drives a running install over the WebView DevTools
+socket, which is how the on-device checks were made without tapping the screen:
+
+```bash
+adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>
+echo '{"code": "print(6 * 7)"}' | python scripts/device-inspect.py run
+echo 'document.title' | python scripts/device-inspect.py eval
+```
 
 ## Licensing
 
