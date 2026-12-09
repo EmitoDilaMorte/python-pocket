@@ -1,0 +1,139 @@
+[[questions]]
+id = "9a94232d-b052-4876-91e7-150ef9bb82f2"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+import heapq
+
+heap = []
+for x in [4, 10, 3]:
+    heapq.heappush(heap, -x)
+
+print(-heapq.heappop(heap), -heapq.heappop(heap))
+```
+"""
+answer.answer = "10 4"
+prompt.distractors = ["3 4", "10 3", "4 10"]
+context = """
+`heapq` is a min-heap, so storing `-x` makes the smallest stored value `-10`, which is the largest original value. The first pop returns `10`, the second returns `4`, and `3` is still in the heap. That is the standard max-heap trick.
+"""
+
+[[questions]]
+id = "b97df954-fa91-4db7-ad6b-f05c8e56b932"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+import heapq
+
+def find_kth_largest(nums, k):
+    heap = []
+    for x in nums:
+        heapq.heappush(heap, x)
+        if len(heap) > k:
+            heapq.heappop(heap)
+    return heap[0]
+
+print(find_kth_largest([7, 7, 5, 3, 9, 1], 3))
+```
+"""
+answer.answer = "7"
+prompt.distractors = ["9", "5", "3"]
+context = """
+The heap keeps only the 3 largest values: 9, 7 and 7. Duplicates count as separate elements, so 7 appears twice and the sorted top three are 9, 7, 7. The root of the min-heap is the smallest of those three, 7, which is exactly the 3rd largest. Because the heap never grows past `k`, the cost is O(n log k).
+"""
+
+[[questions]]
+id = "f17150df-a9cf-427a-92f4-91fd454840ab"
+type = "MultipleChoice"
+prompt.prompt = """
+What is the time complexity of `top_k_frequent`, where `n` is the length of `nums` and `k` the number of values it returns?
+
+```python
+from collections import Counter
+import heapq
+
+def top_k_frequent(nums, k):
+    freq = Counter(nums)
+    heap = []
+
+    for value, count in freq.items():
+        heapq.heappush(heap, (count, value))
+        if len(heap) > k:
+            heapq.heappop(heap)
+
+    return [value for _, value in heap]
+```
+"""
+answer.answer = "O(n log k)"
+prompt.distractors = ["O(n log n)", "O(n)", "O(k log n)"]
+context = """
+Counting the frequencies is O(n). After that, each distinct value costs O(log k) because the heap never holds more than `k` items, giving O(d log k) with d <= n. Sorting all the counts instead would be O(n log n), which is worse when `k` is small.
+"""
+
+[[questions]]
+id = "3d56ec78-d60e-4413-8712-e2252933dfd0"
+type = "MultipleChoice"
+prompt.prompt = """
+This function is supposed to return the second smallest value, but `second_smallest([0, 7, 1, 9, 8, 2])` returns 7 while the second smallest is 1. Why?
+
+```python
+import heapq
+
+def second_smallest(nums):
+    heapq.heapify(nums)
+    return nums[1]
+
+print(second_smallest([0, 7, 1, 9, 8, 2]))
+```
+"""
+answer.answer = "A heap is only partially ordered: nums[0] is the minimum, but nums[1] is just one child of the root and is not necessarily the second smallest."
+prompt.distractors = [
+    "heapq builds a max-heap, so nums[1] is the second largest value.",
+    "heapify sorts the whole list in ascending order, so nums[1] is the second smallest.",
+    "heapify only compares the first two elements, so the rest of the list keeps the input order.",
+]
+context = """
+A heap is only partially ordered: every parent is smaller than or equal to its children, so `nums[0]` is guaranteed to be the minimum, but nothing is promised about `nums[1]`. To get the second smallest, pop twice or use `heapq.nsmallest(2, nums)[1]`; never index into the middle of a heap.
+"""
+
+[[questions]]
+id = "6180a138-2c12-42ce-8598-53b8b595545a"
+type = "ShortAnswer"
+prompt.prompt = """
+What does this print?
+
+```python
+import heapq
+
+class MedianFinder:
+    def __init__(self):
+        self.small = []   # max-heap (negated)
+        self.large = []   # min-heap
+
+    def add_num(self, num):
+        heapq.heappush(self.small, -num)
+        heapq.heappush(self.large, -heapq.heappop(self.small))
+
+        if len(self.large) > len(self.small):
+            heapq.heappush(self.small, -heapq.heappop(self.large))
+
+    def find_median(self):
+        if len(self.small) > len(self.large):
+            return -self.small[0]
+        return (-self.small[0] + self.large[0]) / 2
+
+mf = MedianFinder()
+for x in [1, 2, 3, 4]:
+    mf.add_num(x)
+
+print(mf.find_median())
+```
+"""
+answer.answer = "2.5"
+context = """
+With four values the two halves end up balanced, `small` holding [1, 2] and `large` holding [3, 4]. The median of an even count is the average of the largest of the lower half (2) and the smallest of the upper half (3), so `find_median` returns 2.5. With an odd count the extra value stays in `small` and the median is just `-small[0]`.
+"""

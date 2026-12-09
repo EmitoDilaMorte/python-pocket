@@ -1,0 +1,43 @@
+# mdBook configuration for the bundle that ships inside the Android app.
+#
+# Build with scripts/build-book.sh (or .ps1), which runs mdbook and copies the
+# output into app/src/main/assets/book/.
+
+[book]
+title = "Python Pocket"
+authors = ["Python Pocket"]
+src = "src"
+language = "en"
+
+[build]
+build-dir = "../build/book"
+create-missing = false
+
+[output.html]
+additional-css = ["pocket.css"]
+additional-js = ["pocket.js"]
+default-theme = "light"
+preferred-dark-theme = "navy"
+no-section-label = true
+smart-punctuation = true
+
+# No Rust blocks exist in this book, but keeping the playground enabled makes
+# mdBook ship its bundled Ace editor, which pocket.js reuses for Python blocks.
+[output.html.playground]
+editable = true
+copyable = true
+line-numbers = true
+runnable = false
+
+[output.html.search]
+use-boolean-and = true
+boost-title = 2
+boost-hierarchy = 1
+boost-paragraph = 1
+expand = true
+
+# MultipleChoice and ShortAnswer are language-agnostic. `Tracing` is not used
+# because it compiles with rustc.
+[preprocessor.quiz]
+fullscreen = false
+cache-answers = true

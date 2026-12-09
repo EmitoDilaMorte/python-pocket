@@ -1,0 +1,192 @@
+[[questions]]
+id = "a636978e-d1a8-44b9-94bf-032918536cca"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+from collections import deque
+
+def distances(graph, start):
+    dist = {start: 0}
+    queue = deque([start])
+    while queue:
+        node = queue.popleft()
+        for neighbor in graph[node]:
+            if neighbor not in dist:
+                dist[neighbor] = dist[node] + 1
+                queue.append(neighbor)
+    return dist
+
+graph = {0: [1, 2], 1: [0, 4], 2: [0, 3], 3: [2, 4], 4: [1, 3]}
+print(sorted(distances(graph, 0).items()))
+```
+"""
+answer.answer = "[(0, 0), (1, 1), (2, 1), (3, 2), (4, 2)]"
+prompt.distractors = [
+    "[(0, 0), (1, 1), (2, 1), (3, 3), (4, 2)]",
+    "[(0, 0), (1, 1), (2, 2), (3, 2), (4, 2)]",
+    "[(0, 0), (1, 1), (2, 1), (3, 1), (4, 2)]",
+]
+context = """
+BFS expands level by level: 0 is at distance 0, its neighbors 1 and 2 are at distance 1, and 3 (from 2) and 4 (from 1) are both at distance 2. Since both new nodes are reached from level 1, neither gets distance 3. The `sorted` call is only there to fix the printing order, because the dict keeps the BFS discovery order.
+"""
+
+[[questions]]
+id = "85658278-5bcb-4c72-b064-bb6df55bc948"
+type = "MultipleChoice"
+prompt.prompt = """
+`count_components` receives a graph with `n` nodes and `m` edges. What is its time complexity?
+
+```python
+def count_components(n, edges):
+    graph = {i: [] for i in range(n)}
+    for u, v in edges:
+        graph[u].append(v)
+        graph[v].append(u)
+
+    visited = set()
+    components = 0
+
+    def dfs(node):
+        visited.add(node)
+        for neighbor in graph[node]:
+            if neighbor not in visited:
+                dfs(neighbor)
+
+    for node in range(n):
+        if node not in visited:
+            components += 1
+            dfs(node)
+
+    return components
+```
+"""
+answer.answer = "O(n + m)"
+prompt.distractors = ["O(n * m)", "O(n²)", "O(n log n)"]
+context = """
+Building the adjacency list touches every edge once, O(n + m). Each node is marked visited once and, when it is visited, its adjacency list is walked once, so the total work is proportional to n + m. The outer loop over the nodes adds O(n), which is already inside that bound.
+"""
+
+[[questions]]
+id = "e4f03681-a219-450f-a92e-d5c65c2f9213"
+type = "MultipleChoice"
+prompt.prompt = """
+This version of the grid search was written with a stack instead of a queue. What does it print?
+
+```python
+def shortest_path(grid, start, end):
+    rows, cols = len(grid), len(grid[0])
+    stack = [(start[0], start[1], 0)]
+    seen = set()
+
+    while stack:
+        r, c, dist = stack.pop()
+        if (r, c) in seen:
+            continue
+        seen.add((r, c))
+        if (r, c) == end:
+            return dist
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 0:
+                stack.append((nr, nc, dist + 1))
+
+    return -1
+
+grid = [
+    [0, 0, 0, 0, 0],
+    [0, 1, 1, 1, 0],
+    [0, 0, 0, 0, 0],
+]
+print(shortest_path(grid, (0, 0), (2, 0)))
+```
+"""
+answer.answer = "10"
+prompt.distractors = ["2", "4", "-1"]
+context = """
+Replacing the queue with a stack turns BFS into DFS, and DFS returns the first path it reaches, not the shortest one. It walks along the top row, goes down the right side and comes back along the bottom row: 10 steps. The real minimum is 2, straight down the left column, which the queue version finds. Use BFS whenever the edges cost the same and you need a minimum distance.
+"""
+
+[[questions]]
+id = "e1f94721-a636-4858-aa07-8638677505ec"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+from collections import deque
+
+def can_finish(num_courses, prerequisites):
+    graph = [[] for _ in range(num_courses)]
+    indegree = [0] * num_courses
+
+    for course, prereq in prerequisites:
+        graph[prereq].append(course)
+        indegree[course] += 1
+
+    queue = deque([i for i in range(num_courses) if indegree[i] == 0])
+    taken = 0
+
+    while queue:
+        course = queue.popleft()
+        taken += 1
+        for next_node in graph[course]:
+            indegree[next_node] -= 1
+            if indegree[next_node] == 0:
+                queue.append(next_node)
+
+    return taken == num_courses
+
+print(can_finish(4, [[1, 0], [2, 1], [3, 2], [1, 3]]))
+```
+"""
+answer.answer = "False"
+prompt.distractors = ["True", "3", "-1"]
+context = """
+The prerequisites contain the cycle 1 -> 3 -> 2 -> 1, so no course in the cycle ever reaches indegree 0. Only course 0 starts in the queue, `taken` finishes at 1, and 1 != 4 makes the function return False. Kahn's algorithm reports a cycle exactly when the number of processed nodes is smaller than `num_courses`.
+"""
+
+[[questions]]
+id = "8fa739ae-f6a4-4a3c-b943-690e430a742f"
+type = "ShortAnswer"
+prompt.prompt = """
+About the grid, how many islands (groups connected in the 4 directions) does this print?
+
+```python
+def num_islands(grid):
+    if not grid:
+        return 0
+
+    rows, cols = len(grid), len(grid[0])
+
+    def dfs(r, c):
+        if (r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] != "1"):
+            return
+        grid[r][c] = "0"
+        dfs(r + 1, c)
+        dfs(r - 1, c)
+        dfs(r, c + 1)
+        dfs(r, c - 1)
+
+    islands = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == "1":
+                islands += 1
+                dfs(r, c)
+
+    return islands
+
+grid = [
+    ["1", "0", "0", "1"],
+    ["0", "1", "0", "0"],
+    ["0", "0", "1", "1"],
+]
+print(num_islands(grid))
+```
+"""
+answer.answer = "4"
+context = """
+The DFS only moves up, down, left and right, so diagonals do not connect anything. That leaves (0,0), (0,3) and (1,1) as islands of a single cell, plus the pair (2,2)-(2,3): 4 islands in total. If diagonals counted, the result would be 2, which is exactly the trap this example sets.
+"""

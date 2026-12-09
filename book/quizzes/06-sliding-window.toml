@@ -1,0 +1,105 @@
+[[questions]]
+id = "7601228d-3a51-45ea-8997-00a5085e3fa8"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+def max_window_sum(nums, k):
+    total = sum(nums[:k])
+    best = total
+    for right in range(k, len(nums)):
+        total += nums[right] - nums[right - k]
+        best = max(best, total)
+    return best
+
+print(max_window_sum([4, 2, 9, 7, 5, 1], 3))
+```
+"""
+answer.answer = "21"
+prompt.distractors = ["18", "15", "24"]
+context = """
+The windows of size 3 are `[4,2,9]=15`, `[2,9,7]=18`, `[9,7,5]=21` and `[7,5,1]=13`, so the maximum sum is 21. Each step adds the element that enters and subtracts the one that leaves, so the loop is O(n).
+"""
+
+[[questions]]
+id = "f9fc43f6-92bf-4a69-ac07-9fac377446c2"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+def length_of_longest_substring(s):
+    last_seen = {}
+    left = 0
+    best = 0
+    for right, ch in enumerate(s):
+        if ch in last_seen and last_seen[ch] >= left:
+            left = last_seen[ch] + 1
+        last_seen[ch] = right
+        best = max(best, right - left + 1)
+    return best
+
+print(length_of_longest_substring("abba"))
+```
+"""
+answer.answer = "2"
+prompt.distractors = ["3", "1", "4"]
+context = """
+The answer is 2 (`"ab"` or `"ba"`). The second `b` moves `left` to index 2, so when the final `a` arrives it was last seen at index 0, which is *outside* the window. The check `last_seen[ch] >= left` is what prevents `left` from jumping backwards to index 1.
+"""
+
+[[questions]]
+id = "98e0bc51-58f5-4e48-ae74-193cd5ff0ea3"
+type = "MultipleChoice"
+prompt.prompt = """
+This fixed-window implementation is supposed to return the maximum sum of any 3 consecutive elements. What does it print for this input?
+
+```python
+def max_window_sum(nums, k):
+    total = sum(nums[:k])
+    best = total
+    for right in range(k, len(nums)):
+        total += nums[right]
+        best = max(best, total)
+    return best
+
+print(max_window_sum([1, 4, 2, 10, 2, 3], 3))
+```
+"""
+answer.answer = "22 — the window keeps growing because `nums[right - k]` is never subtracted"
+prompt.distractors = [
+  "16 — the function is correct",
+  "22 — `sum(nums[:k])` should have been `sum(nums[:k + 1])`",
+  "15 — the initial window is not counted",
+]
+context = """
+It prints 22 because `total` only ever accumulates: after the initial `1+4+2=7` it becomes 17, 19 and 22, so it is summing a prefix, not a window of size 3. The correct answer is 16 (`[4,2,10]`); the fix is `total += nums[right] - nums[right - k]`.
+"""
+
+[[questions]]
+id = "61a790b5-fc99-4ee2-b951-121a7cbaf7d2"
+type = "MultipleChoice"
+prompt.prompt = """
+You must count how many contiguous subarrays sum to exactly `k`, and the array may contain **negative** numbers. Which approach is correct?
+"""
+answer.answer = "Prefix sums stored in a hash map"
+prompt.distractors = [
+  "A fixed window of size `k`",
+  "A variable window that shrinks while the sum is too large",
+  "Binary search on the array after sorting it",
+]
+context = """
+Sliding window needs monotonicity: with negatives, adding an element can make the sum go down, so shrinking `left` no longer guarantees a smaller sum and the invariant breaks. Send each running prefix sum into a hash map and count how many earlier prefixes equal `prefix - k`.
+"""
+
+[[questions]]
+id = "495d27a7-4060-4ebc-ae85-bcc214b27781"
+type = "ShortAnswer"
+prompt.prompt = """
+In the variable-window template, `left` only ever moves forward. What is the resulting time complexity of the whole algorithm, in terms of `n`?
+"""
+answer.answer = "O(n)"
+context = """
+Each element enters the window once (when `right` passes it) and leaves at most once (when `left` passes it), so the total work of all the shrinking steps is bounded by `n`. Total: O(n) time, not O(n²).
+"""

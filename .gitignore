@@ -1,0 +1,20 @@
+# Gradle / Android
+build/
+.gradle/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# mdBook output (the generated bundle copied into assets)
+/app/src/main/assets/book/
+/book/src/quiz/
+
+# Generated on-device toolchain
+/app/src/main/assets/toolchain/
+
+# IDE
+.idea/
+*.iml
+.DS_Store

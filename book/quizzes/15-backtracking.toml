@@ -1,0 +1,173 @@
+# Quiz for src/15-backtracking.md
+
+[[questions]]
+id = "3ecf80b5-3710-447e-b8c8-883178ab70dd"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+def combination_sum(candidates, target):
+    result = []
+
+    def backtrack(start, path, remaining):
+        if remaining == 0:
+            result.append(path[:])
+            return
+        if remaining < 0:
+            return
+        for i in range(start, len(candidates)):
+            path.append(candidates[i])
+            backtrack(i, path, remaining - candidates[i])
+            path.pop()
+
+    backtrack(0, [], target)
+    return result
+
+print(combination_sum([2, 3, 5], 8))
+```
+"""
+answer.answer = "[[2, 2, 2, 2], [2, 3, 3], [3, 5]]"
+prompt.distractors = [
+    "[[2, 3, 3], [3, 5]]",
+    "[[2, 2, 2, 2], [2, 3, 3], [3, 5], [5, 3]]",
+    "[[8], [2, 2, 2, 2], [2, 3, 3], [3, 5]]",
+]
+context = """
+Passing `i` (not `i + 1`) lets each number be reused, so `2 + 2 + 2 + 2` and
+`2 + 3 + 3` are valid. `start` keeps the results non-decreasing, so `[5, 3]` is never
+generated and the answer has exactly three combinations.
+"""
+
+[[questions]]
+id = "bd40c4cd-d2a4-461a-812b-199a086653aa"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+def subsets(nums):
+    result = []
+
+    def backtrack(start, path):
+        result.append(path)
+        for i in range(start, len(nums)):
+            path.append(nums[i])
+            backtrack(i + 1, path)
+            path.pop()
+
+    backtrack(0, [])
+    return result
+
+print(subsets([1, 2]))
+```
+"""
+answer.answer = "[[], [], [], []]"
+prompt.distractors = ["[[], [1], [1, 2], [2]]", "[[1], [1, 2], [2]]", "[]"]
+context = """
+`path` is added without a copy, so all four entries in `result` are the same list
+object. By the time the recursion unwinds, that list is empty again, and printing
+shows four references to it. Use `result.append(path[:])` to snapshot each subset.
+"""
+
+[[questions]]
+id = "d0cfb881-b883-4940-b0b5-9637a5a4b871"
+type = "MultipleChoice"
+prompt.prompt = """
+What is the time complexity of the `subsets` backtracking solution from the chapter?
+
+```python
+def subsets(nums):
+    result = []
+
+    def backtrack(start, path):
+        result.append(path[:])
+        for i in range(start, len(nums)):
+            path.append(nums[i])
+            backtrack(i + 1, path)
+            path.pop()
+
+    backtrack(0, [])
+    return result
+```
+"""
+answer.answer = "O(n * 2ⁿ)"
+prompt.distractors = ["O(2ⁿ)", "O(n!)", "O(n²)"]
+context = """
+There are `2ⁿ` nodes in the decision tree and each one copies a list of up to `n`
+elements with `path[:]`, which dominates the constant work per node. That gives
+`O(n * 2ⁿ)` time. The recursion depth, and therefore the extra space without the
+output, is O(n).
+"""
+
+[[questions]]
+id = "31cab28b-1669-4c5e-8729-931c8d230278"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+def generate_parenthesis(n):
+    result = []
+
+    def backtrack(path, opened, closed):
+        if len(path) == 2 * n:
+            result.append("".join(path))
+            return
+
+        if opened < n:
+            path.append("(")
+            backtrack(path, opened + 1, closed)
+            path.pop()
+
+        if closed < opened:
+            path.append(")")
+            backtrack(path, opened, closed + 1)
+            path.pop()
+
+    backtrack([], 0, 0)
+    return result
+
+print(generate_parenthesis(2))
+```
+"""
+answer.answer = "['(())', '()()']"
+prompt.distractors = ["['(())', '()()', ')(()']", "['(())', '()()', '()']", "['(())', '()()', '())(', '))((']"]
+context = """
+The guard `closed < opened` prevents ever closing more than has been opened, so
+`")("`-style prefixes are pruned before they can grow. With `n = 2` only two
+well-formed strings survive: opening first then closing, or two separate pairs.
+"""
+
+[[questions]]
+id = "4b5f1445-c094-4392-9d78-d5ba503b41cd"
+type = "ShortAnswer"
+prompt.prompt = """
+How many combinations does this count?
+
+```python
+def count_combinations(candidates, target):
+    total = 0
+
+    def backtrack(start, remaining):
+        nonlocal total
+        if remaining == 0:
+            total += 1
+            return
+        for i in range(start, len(candidates)):
+            if candidates[i] > remaining:
+                break
+            backtrack(i, remaining - candidates[i])
+
+    backtrack(0, target)
+    return total
+
+print(count_combinations([1, 2, 3], 4))
+```
+"""
+answer.answer = "4"
+context = """
+The four combinations are `1+1+1+1`, `1+1+2`, `1+3` and `2+2`. Passing `i` instead of
+`i + 1` allows reuse, and the sorted candidates make `break` a valid prune: once a
+candidate is larger than the remainder, every later one is too.
+"""

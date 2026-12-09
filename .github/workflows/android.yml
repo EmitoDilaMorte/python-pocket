@@ -1,0 +1,153 @@
+name: android
+
+on:
+  push:
+    tags:
+      - "python-v*"
+  pull_request:
+    paths:
+      - "app/**"
+      - "book/**"
+      - "scripts/**"
+      - "toolchain/**"
+      - "gradle/**"
+      - "*.gradle.kts"
+      - "gradle.properties"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: python-pocket-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MDBOOK_VERSION: "0.5.2"
+  MDBOOK_QUIZ_VERSION: "0.5.0"
+
+jobs:
+  # Lite build: app plus the book, no interpreter. Runs on every pull request.
+  lite:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache mdBook binaries
+        id: mdbook-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/mdbook
+            ~/.cargo/bin/mdbook-quiz
+          key: mdbook-${{ runner.os }}-${{ env.MDBOOK_VERSION }}-${{ env.MDBOOK_QUIZ_VERSION }}
+
+      - name: Install mdBook
+        if: steps.mdbook-cache.outputs.cache-hit != 'true'
+        run: |
+          cargo install mdbook --version "$MDBOOK_VERSION" --locked
+          cargo install mdbook-quiz --version "$MDBOOK_QUIZ_VERSION" --locked
+
+      - name: Build book bundle
+        run: bash scripts/build-book.sh
+
+      - name: Unit tests
+        run: bash gradlew :app:testDebugUnitTest
+
+      - name: Lint
+        run: bash gradlew :app:lintDebug
+
+      - name: Assemble lite APK
+        run: bash gradlew :app:assembleRelease -Ppocket.updateRepo="${GITHUB_REPOSITORY}"
+
+      - name: Upload lite APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-pocket-lite
+          path: app/build/outputs/apk/release/*.apk
+
+  # Full build: bundles CPython so code runs on the phone. Only on tags and
+  # manual runs, because the archive downloads and repacks the Termux runtime.
+  full:
+    needs: lite
+    if: startsWith(github.ref, 'refs/tags/python-v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install mdBook
+        run: |
+          cargo install mdbook --version "$MDBOOK_VERSION" --locked
+          cargo install mdbook-quiz --version "$MDBOOK_QUIZ_VERSION" --locked
+
+      - name: Build book bundle
+        run: bash scripts/build-book.sh
+
+      - name: Cache toolchain archive
+        id: toolchain-cache
+        uses: actions/cache@v4
+        with:
+          path: app/src/main/assets/toolchain/toolchain.zip
+          key: toolchain-${{ runner.os }}-${{ hashFiles('toolchain/toolchain-packages.txt', 'toolchain/toolchain-version.txt') }}
+
+      - name: Build toolchain archive
+        if: steps.toolchain-cache.outputs.cache-hit != 'true'
+        run: bash toolchain/build-toolchain.sh
+
+      - name: Assemble full APK
+        env:
+          POCKET_KEYSTORE_PATH: ${{ secrets.POCKET_KEYSTORE_PATH }}
+          POCKET_KEYSTORE_PASSWORD: ${{ secrets.POCKET_KEYSTORE_PASSWORD }}
+          POCKET_KEY_ALIAS: ${{ secrets.POCKET_KEY_ALIAS }}
+          POCKET_KEY_PASSWORD: ${{ secrets.POCKET_KEY_PASSWORD }}
+        run: bash gradlew :app:assembleRelease -Ppocket.updateRepo="${GITHUB_REPOSITORY}"
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p dist
+          version="${GITHUB_REF_NAME:-dev}"
+          cp app/build/outputs/apk/release/*.apk "dist/python-pocket-${version}.apk"
+          (cd dist && sha256sum *.apk > SHA256SUMS)
+
+      - name: Upload full APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-pocket-full
+          path: dist/*
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/python-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.apk dist/SHA256SUMS \
+            --title "Python Pocket $GITHUB_REF_NAME" \
+            --generate-notes

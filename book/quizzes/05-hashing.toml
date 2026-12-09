@@ -1,0 +1,140 @@
+# Quiz for src/05-hashing.md
+
+[[questions]]
+id = "9bcde57d-9a1d-4ce2-b14d-0c4e21d96f7c"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+def two_sum(nums, target):
+    seen = {}
+    for i, x in enumerate(nums):
+        complement = target - x
+        if complement in seen:
+            return [seen[complement], i]
+        seen[x] = i
+    return []
+
+print(two_sum([3, 2, 4], 6))
+```
+"""
+answer.answer = "[1, 2]"
+prompt.distractors = ["[0, 2]", "[2, 1]", "[]"]
+context = """
+The function returns **indices**, not values. `3` is stored first, then `2` is
+stored; when `4` arrives its complement `2` is already in `seen` at index `1`, so
+the answer is `[1, 2]`. Note that `[2, 1]` is impossible: the earlier index always
+comes first because you store before you look for the pair.
+"""
+
+[[questions]]
+id = "e2f50346-c49c-4c9a-a82d-547a47d02611"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+groups = {}
+for word in ["eat", "tea", "tan"]:
+    groups.setdefault(tuple(sorted(word)), []).append(word)
+
+print(len(groups), groups[("a", "e", "t")])
+```
+"""
+answer.answer = "2 ['eat', 'tea']"
+prompt.distractors = [
+    "3 ['eat', 'tea', 'tan']",
+    "2 ['eat', 'tea', 'tan']",
+    "1 ['eat']",
+]
+context = """
+`sorted("eat")` and `sorted("tea")` both produce `['a', 'e', 't']`, so they land in
+the same bucket; `"tan"` produces `['a', 'n', 't']` and gets its own. `setdefault`
+creates the list only the first time a key shows up, which is why there are two
+groups and the first one holds the words in insertion order.
+"""
+
+[[questions]]
+id = "c20b4ba8-0087-4b42-84e6-e1aafdba8a78"
+type = "MultipleChoice"
+prompt.prompt = """
+This version of the grouping loop crashes. What is the problem?
+
+```python
+groups = {}
+for word in ["eat", "tea"]:
+    groups[sorted(word)] = word
+print(len(groups))
+```
+"""
+answer.answer = "A TypeError: a list is unhashable, so it cannot be a dict key"
+prompt.distractors = [
+    "It works: it prints 1, because both words produce the same key",
+    "It works: it prints 2, one key per word",
+    "A KeyError, because the key does not exist yet",
+]
+context = """
+`sorted(word)` returns a **list**, and dictionary keys must be hashable. The fix is
+`groups[tuple(sorted(word))] = word`. Tuples are immutable and hashable, lists are
+not.
+"""
+
+[[questions]]
+id = "e31612be-d42e-455a-af31-9ad350e7ac8b"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+def subarray_sum(nums, k):
+    count = 0
+    prefix = 0
+    seen = {0: 1}
+    for x in nums:
+        prefix += x
+        count += seen.get(prefix - k, 0)
+        seen[prefix] = seen.get(prefix, 0) + 1
+    return count
+
+print(subarray_sum([3, 4, 7, 2, -3, 1, 4, 2], 7))
+```
+"""
+answer.answer = "4"
+prompt.distractors = ["3", "2", "5"]
+context = """
+The four subarrays are `[3, 4]`, `[7]`, `[7, 2, -3, 1]` and `[1, 4, 2]`. Every time
+the running sum minus `k` has been seen before, a subarray ending here sums to `k`.
+Because the array contains a negative number, a sliding window would give a wrong
+answer; the prefix-sum dictionary does not care about the sign.
+"""
+
+[[questions]]
+id = "d942c727-7d25-4ffa-98fb-e65ab70413ab"
+type = "ShortAnswer"
+prompt.prompt = """
+In big-O notation, what is the **average-case** time complexity of this function?
+(Answer in the form `O(...)`.)
+
+```python
+def longest_consecutive(nums):
+    values = set(nums)
+    best = 0
+    for x in values:
+        if x - 1 not in values:
+            current = x
+            length = 1
+            while current + 1 in values:
+                current += 1
+                length += 1
+            best = max(best, length)
+    return best
+```
+"""
+answer.answer = "O(n)"
+context = """
+The `while` looks nested, but it only runs when `x` is the **start** of a
+sequence, and across the whole `for` loop each number is walked at most once.
+Building the set is O(n), so the total is O(n) average. For
+`[9, 1, 4, 7, 3, -1, 0, 2]` it returns `6`, the run `-1, 0, 1, 2, 3, 4`.
+"""

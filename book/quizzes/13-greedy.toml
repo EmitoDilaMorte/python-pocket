@@ -1,0 +1,134 @@
+[[questions]]
+id = "a8a343f7-24c1-43f6-bf66-6419f198d902"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+def max_activities(intervals):
+    intervals.sort(key=lambda x: x[1])
+    count = 0
+    last_end = float("-inf")
+
+    for start, end in intervals:
+        if start >= last_end:
+            count += 1
+            last_end = end
+
+    return count
+
+print(max_activities([(1, 2), (2, 3), (3, 4), (1, 3), (4, 5)]))
+```
+"""
+answer.answer = "4"
+prompt.distractors = ["3", "5", "2"]
+context = """
+Sorting by end gives (1,2), (2,3), (1,3), (3,4), (4,5). The greedy takes (1,2), then (2,3), then (3,4), then (4,5): four activities. (1,3) is skipped because it starts before the last end, and skipping it is what leaves room for both (3,4) and (4,5). Picking the interval that ends earliest never reduces the options of the remaining ones.
+"""
+
+[[questions]]
+id = "fb3af860-6071-4104-83e8-4581c2f141f5"
+type = "MultipleChoice"
+prompt.prompt = """
+This greedy function prints 3 for amount 6. What is the real minimum number of coins for that amount?
+
+```python
+def greedy_coins(coins, amount):
+    used = 0
+    for coin in sorted(coins, reverse=True):
+        while amount >= coin:
+            amount -= coin
+            used += 1
+    return used
+
+print(greedy_coins([1, 3, 4], 6))
+```
+"""
+answer.answer = "2"
+prompt.distractors = ["3", "4", "1"]
+context = """
+Greedy takes the largest coin first: 4 + 1 + 1 = 3 coins. The optimal answer is 3 + 3 = 2 coins, so the local best blocks the global best. With a non-canonical coin system, greedy needs a proof; when one coin choice can ruin a better combination, the problem needs DP instead.
+"""
+
+[[questions]]
+id = "18931934-de58-4f58-bb64-3d4e06726a85"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+def can_jump(nums):
+    reach = 0
+    for i, jump in enumerate(nums):
+        if i > reach:
+            return False
+        reach = max(reach, i + jump)
+    return True
+
+print(can_jump([2, 0, 0, 1, 4]))
+```
+"""
+answer.answer = "False"
+prompt.distractors = ["True", "2", "4"]
+context = """
+The first jump of 2 reaches index 2, and both indices 1 and 2 have jump 0, so `reach` stays at 2. When the loop arrives at index 3 the check `3 > 2` fails and the function returns False: the 1 at index 3 exists, but you can never land on it. The greedy only needs the farthest reachable index, not the exact jump sequence.
+"""
+
+[[questions]]
+id = "99f28c39-4879-416f-978d-f46b52fac808"
+type = "MultipleChoice"
+prompt.prompt = """
+The only change from the chapter's solution is the sort key. What does this print?
+
+```python
+def erase_overlap_intervals(intervals):
+    intervals.sort(key=lambda x: x[0])   # by start, not by end
+    removed = 0
+    last_end = float("-inf")
+
+    for start, end in intervals:
+        if start >= last_end:
+            last_end = end
+        else:
+            removed += 1
+
+    return removed
+
+print(erase_overlap_intervals([[1, 10], [2, 3], [4, 5]]))
+```
+"""
+answer.answer = "2"
+prompt.distractors = ["1", "0", "3"]
+context = """
+Sorted by start the order is unchanged: (1,10), (2,3), (4,5). Keeping the long (1,10) forces removing both short intervals, so it returns 2. The optimal answer is 1: drop (1,10) and keep (2,3) and (4,5). This is why the interval greedy sorts by end, the field that decides how much room is left for the rest.
+"""
+
+[[questions]]
+id = "5c719196-ed3f-481c-abdd-2c6b2503b8ab"
+type = "ShortAnswer"
+prompt.prompt = """
+What index does this print?
+
+```python
+def can_complete_circuit(gas, cost):
+    if sum(gas) < sum(cost):
+        return -1
+
+    start = 0
+    tank = 0
+
+    for i in range(len(gas)):
+        tank += gas[i] - cost[i]
+        if tank < 0:
+            start = i + 1
+            tank = 0
+
+    return start
+
+print(can_complete_circuit([5, 1, 2, 3, 4], [4, 4, 1, 5, 1]))
+```
+"""
+answer.answer = "4"
+context = """
+From station 0 the tank gains 1 and then goes to -2 on the way to station 2, so no station up to that point can be the start and `start` jumps to 2. From 2 the tank gains 1 and then drops to -1 at station 4, so `start` jumps to 4. Starting at 4 the tank finishes at 3, and since total gas equals total cost (15), that start is guaranteed to work.
+"""

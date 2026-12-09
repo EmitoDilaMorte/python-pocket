@@ -1,0 +1,122 @@
+# Quiz for src/03-big-o.md
+
+[[questions]]
+id = "446c00ab-f842-40e9-b4eb-1555a005d03d"
+type = "MultipleChoice"
+prompt.prompt = """
+What is the time complexity of this function?
+
+```python
+def has_opposite_pair(nums):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == 0:
+                return True
+    return False
+```
+"""
+answer.answer = "O(n²)"
+prompt.distractors = ["O(n)", "O(n log n)", "O(2ⁿ)"]
+context = """
+The inner loop visits fewer elements each time, but the number of pairs is
+`n(n-1)/2`, which is still quadratic. Dropping constants does not change O(n²).
+"""
+
+[[questions]]
+id = "f577bfa9-7f0f-4462-b258-f9457f64d834"
+type = "MultipleChoice"
+prompt.prompt = """
+What is the time complexity of this function?
+
+```python
+def total(nums):
+    result = 0
+    for x in nums:
+        result += x
+    for y in nums:
+        result += y
+    for z in nums:
+        result += z
+    return result
+```
+"""
+answer.answer = "O(n)"
+prompt.distractors = ["O(n²)", "O(n³)", "O(log n)"]
+context = """
+Sequential loops **add up**: `O(n + n + n) = O(3n)`, and constants are dropped.
+Only nested loops multiply.
+"""
+
+[[questions]]
+id = "45507d67-acdc-42f4-bfcd-9e1716f83b34"
+type = "MultipleChoice"
+prompt.prompt = """
+What are the time and space complexity of this function?
+
+```python
+def reverse_in_place(nums):
+    i, j = 0, len(nums) - 1
+    while i < j:
+        nums[i], nums[j] = nums[j], nums[i]
+        i += 1
+        j -= 1
+    return nums
+```
+"""
+answer.answer = "O(n) time, O(1) space"
+prompt.distractors = [
+    "O(n²) time, O(1) space",
+    "O(n) time, O(n) space",
+    "O(log n) time, O(1) space",
+]
+context = """
+The two pointers meet in the middle, so the loop runs about `n/2` times: O(n) time.
+The swaps happen inside the input list and no extra structure is created, so the
+extra space is O(1).
+"""
+
+[[questions]]
+id = "ebf74efe-169d-489f-922a-98d9eea3514f"
+type = "MultipleChoice"
+prompt.prompt = """
+What are the time and space complexity of this function?
+
+```python
+def fibonacci(n):
+    if n <= 1:
+        return n
+    return fibonacci(n - 1) + fibonacci(n - 2)
+```
+"""
+answer.answer = "O(2ⁿ) time, O(n) space"
+prompt.distractors = [
+    "O(n) time, O(n) space",
+    "O(n²) time, O(1) space",
+    "O(2ⁿ) time, O(2ⁿ) space",
+]
+context = """
+Every call spawns two more calls, so the number of calls grows exponentially.
+Only the deepest chain of calls is alive at once, though, so the stack uses O(n)
+space. With memoization the time drops to O(n).
+"""
+
+[[questions]]
+id = "8ebde2cf-cb63-4017-b1bc-9d3c0ad0189b"
+type = "ShortAnswer"
+prompt.prompt = """
+How many times does the `total += 1` line run when `n = 4`?
+
+```python
+n = 4
+total = 0
+for i in range(n):
+    for j in range(i):
+        total += 1
+print(total)
+```
+"""
+answer.answer = "6"
+context = """
+The inner loop runs `0 + 1 + 2 + 3 = 6` times. In general the count is `n(n-1)/2`,
+which is why this triangular pattern is still O(n²).
+"""

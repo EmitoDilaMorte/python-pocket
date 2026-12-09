@@ -1,0 +1,103 @@
+# Quiz for src/02-collections.md
+
+[[questions]]
+id = "bafc3507-a22c-49c7-b1b4-f8c1f4d25f38"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+grid = [[0] * 3] * 2
+grid[0][0] = 1
+print(grid)
+```
+"""
+answer.answer = "[[1, 0, 0], [1, 0, 0]]"
+prompt.distractors = ["[[1, 0, 0], [0, 0, 0]]", "[[1, 1, 1], [1, 1, 1]]", "[[0, 0, 0], [0, 0, 0]]"]
+context = """
+`[[0] * 3] * 2` repeats the **same** inner list twice, so both rows show the change.
+Build matrices with a comprehension instead: `[[0] * 3 for _ in range(2)]`.
+"""
+
+[[questions]]
+id = "e3a2398b-cbc5-4205-8dcc-29f9c6ae1f49"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+a = {1, 2, 3}
+b = {3, 4, 5}
+print(sorted(a & b), sorted(a ^ b))
+```
+"""
+answer.answer = "[3] [1, 2, 4, 5]"
+prompt.distractors = ["[3] [1, 2, 3, 4, 5]", "[1, 2, 3, 4, 5] [3]", "[1, 2] [4, 5]"]
+context = """
+`&` is intersection (elements in both sets) and `^` is symmetric difference
+(elements in exactly one of them).
+"""
+
+[[questions]]
+id = "252e4c4a-75e4-4eb5-a891-85d27e94b8d6"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+people = [("Ana", 30), ("Luis", 25), ("Eva", 30)]
+people.sort(key=lambda p: (p[1], p[0]))
+print(people)
+```
+"""
+answer.answer = "[('Luis', 25), ('Ana', 30), ('Eva', 30)]"
+prompt.distractors = [
+    "[('Ana', 30), ('Eva', 30), ('Luis', 25)]",
+    "[('Luis', 25), ('Eva', 30), ('Ana', 30)]",
+    "[('Ana', 30), ('Luis', 25), ('Eva', 30)]",
+]
+context = """
+The tuple key sorts by age first and breaks ties by name, so the 30-year-olds are
+ordered `Ana` before `Eva`.
+"""
+
+[[questions]]
+id = "7d532fe2-1a24-4de7-802f-49eb5b01fc47"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+from collections import Counter
+
+c = Counter("amazon")
+print(c["x"], c.most_common(1))
+```
+"""
+answer.answer = "0 [('a', 2)]"
+prompt.distractors = ["KeyError: 'x'", "None [('a', 2)]", "0 [('m', 1)]"]
+context = """
+A `Counter` is a dict that returns `0` for missing keys instead of raising
+`KeyError`, and `most_common(1)` returns the most frequent pair as a list of tuples.
+"""
+
+[[questions]]
+id = "0b71670f-d884-4440-8a33-51b5f8f8e014"
+type = "ShortAnswer"
+prompt.prompt = """
+What does this print?
+
+```python
+from collections import deque
+
+q = deque([1, 2, 3])
+q.appendleft(0)
+q.append(4)
+print(q.popleft())
+```
+"""
+answer.answer = "0"
+context = """
+`appendleft` adds at the front and `popleft` removes from the front, so the `0` that
+was pushed in is the first one out. Both operations are O(1).
+"""

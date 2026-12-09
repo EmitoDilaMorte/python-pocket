@@ -1,0 +1,24 @@
+# Template and format check. Not referenced by any chapter.
+
+[[questions]]
+id = "0f6c2f4e-6d0a-4a3e-9c1b-2f7a9d1c5e11"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+print(7 // 2)
+```
+"""
+answer.answer = "3"
+prompt.distractors = ["3.5", "4", "2"]
+context = """
+`//` is floor division, so it rounds down and returns an int.
+"""
+
+[[questions]]
+id = "b1f0d7a2-4c55-4f0e-8a6d-6f2a3c9e7b42"
+type = "ShortAnswer"
+prompt.prompt = "Which built-in returns the number of items in a list?"
+answer.answer = "len"
+context = "`len(nums)` is O(1) for Python lists."

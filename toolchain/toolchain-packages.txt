@@ -1,0 +1,30 @@
+# Termux packages that make up the on-device CPython toolchain.
+#
+# Format: <name>|<path under the Termux pool>|<sha256>
+#
+# These are Termux's `python` package (3.14.10) plus its complete dependency
+# closure: the interpreter, the standard library, pip, and the shared libraries
+# that libpython and the extension modules load at run time.
+#
+# Upstream index:
+# https://packages.termux.dev/apt/termux-main/dists/stable/main/binary-aarch64/Packages.gz
+#
+# Bump the versions together with toolchain-version.txt.
+
+python|pool/main/p/python/python_3.14.10-2_aarch64.deb|3564566fe6a74a2c3ddfb4787884f31ec3788fbb7d42b54fa6364be80a3a7b61
+gdbm|pool/main/g/gdbm/gdbm_1.26-1_aarch64.deb|c378de833aae3cf41f3028491ea11836479d9833ab653edc27d0c0e0e691d5c5
+libandroid-posix-semaphore|pool/main/liba/libandroid-posix-semaphore/libandroid-posix-semaphore_0.1-4_aarch64.deb|0efa8677a0166315ba4e685863712eba0ca0a1732827492f38226e2723730c7a
+libandroid-support|pool/main/liba/libandroid-support/libandroid-support_29-1_aarch64.deb|f2f145d6135ad4843ac9670153be3e3944dc1e6f1736d46d2306c28f2b86f517
+libbz2|pool/main/libb/libbz2/libbz2_1.0.8-8_aarch64.deb|4335d7f060650b0aabef545d1334c2f9f280223d5962e13c24a00ec934b794ba
+libcrypt|pool/main/libc/libcrypt/libcrypt_0.2-6_aarch64.deb|6c283eed576b98cc3568f99638156f8588f77d979579d03bef8683d6eb8601e1
+libexpat|pool/main/libe/libexpat/libexpat_2.11.0_aarch64.deb|ac744cb7cd047997da4410ca11d356ca9c952aa474b14a0032414d5677e0fbf1
+libffi|pool/main/libf/libffi/libffi_3.8.3_aarch64.deb|b02d4d1ce52c70c621f2c550d4b79b465b5ab4b89a0f29719657ccef946de73b
+liblzma|pool/main/libl/liblzma/liblzma_5.8.5_aarch64.deb|941f2d822b81dd649ff921d14c024f7823ae55d9ddb085292634a9eb430b0de7
+libsqlite|pool/main/libs/libsqlite/libsqlite_3.54.1-2_aarch64.deb|3f6368dbaa1faf4d6edf2844f6312d5eea25ebf1aea5912bd5cf622f7cb0083c
+ncurses|pool/main/n/ncurses/ncurses_6.6.20260307+really6.5.20250830_aarch64.deb|f44bbfdc3d42ec0217bffa978309390e59cea5a48a9a83226d4a496c42ad0b99
+ncurses-ui-libs|pool/main/n/ncurses-ui-libs/ncurses-ui-libs_6.6.20260307+really6.5.20250830_aarch64.deb|7393f369009be189b3d4ec1f9b16ebd57621d6a1b22949ae07685573950d1f37
+openssl|pool/main/o/openssl/openssl_1%3A3.6.5_aarch64.deb|a2fb7856875e63ef6b90442752e05974813372c3ca86d2513a78ea43c67a0f8b
+ca-certificates|pool/main/c/ca-certificates/ca-certificates_1%3A2026.12.03_all.deb|88f0589eed0543064cf74b3c327e5dfe17a83dd00081e285c778872fddce7540
+readline|pool/main/r/readline/readline_8.3.6_aarch64.deb|616cc73009bc0223f61caed8dd09455714455aa5ea5e180126e2f69c4c775136
+zlib|pool/main/z/zlib/zlib_1.4_aarch64.deb|e3027565ae50bcd8ba5113c988b589754ae192c9cc3e6afbe3e4ed7c06b2598e
+zstd|pool/main/z/zstd/zstd_1.6.0_aarch64.deb|c487af7d68664585cc5187330acc7a7a054614cb742fcbb1d8a62e214bb3368a

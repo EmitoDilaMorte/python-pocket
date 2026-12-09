@@ -1,0 +1,305 @@
+/* ==========================================================================
+   Python Pocket: mobile-first overrides for mdBook's HTML output.
+   Loaded after the default theme, so it only needs to correct layout.
+   ========================================================================== */
+
+:root {
+  --content-max-width: 100%;
+  --page-padding: 16px;
+  --sidebar-width: 288px;
+  --menu-bar-height: 52px;
+  --pocket-code-font-size: 0.82em;
+
+  /* mdBook sets `font-size: 62.5%` here so that 1rem = 10px. Nudge the base
+     up slightly for phone reading; the app also offers a text-size setting
+     that scales the whole WebView. */
+  font-size: 66%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: contain;
+  scroll-padding-top: 64px;
+}
+
+/* mdBook 0.5 only pins the menu bar while it is hovered, which never happens
+   on a touch screen. Keep it pinned so the table of contents toggle and the
+   settings entry stay reachable while reading. */
+#mdbook-menu-bar {
+  position: sticky;
+  top: 0 !important;
+  z-index: 102;
+  background-color: var(--bg);
+  flex-wrap: nowrap;
+}
+
+#mdbook-menu-bar .menu-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Printing a whole course to one page is not useful on a phone. */
+#mdbook-menu-bar .right-buttons > a[href="print.html"] {
+  display: none;
+}
+
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.content {
+  max-width: 100%;
+  padding: 0 var(--page-padding) 120px;
+}
+
+.content main {
+  max-width: 100%;
+  padding-top: 4px;
+}
+
+.page {
+  padding-bottom: 0;
+}
+
+/* --------------------------------------------------------------- Headings */
+
+h1,
+h2,
+h3,
+h4 {
+  scroll-margin-top: calc(var(--menu-bar-height) + 8px);
+}
+
+h1 {
+  font-size: 1.7em;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1.35em;
+  line-height: 1.25;
+  margin-top: 1.6em;
+}
+
+h3 {
+  font-size: 1.15em;
+}
+
+/* ------------------------------------------------------------------- Code */
+
+pre {
+  padding: 12px 14px;
+  border-radius: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+pre > code {
+  font-size: var(--pocket-code-font-size);
+  line-height: 1.45;
+  white-space: pre;
+}
+
+:not(pre) > code {
+  padding: 0.12em 0.32em;
+  border-radius: 4px;
+  word-break: break-word;
+}
+
+pre.has-toolbar {
+  margin-top: 0;
+}
+
+/* mdBook hides its own copy button until hover. Touch devices have no hover,
+   so keep it visible at a comfortable size. */
+pre > .buttons,
+.code-wrapper > .buttons {
+  visibility: visible;
+  opacity: 1;
+  display: flex;
+  gap: 4px;
+}
+
+pre > .buttons button {
+  visibility: visible;
+  opacity: 1;
+  transition: none;
+  min-width: 34px;
+  min-height: 28px;
+  margin: 0 3px;
+  padding: 2px 4px;
+  font-size: 0.72rem;
+  touch-action: manipulation;
+}
+
+/* ----------------------------------------------------- Python code runner */
+
+.pocket-toolbar {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin: 12px 0 4px;
+}
+
+.pocket-toolbar button {
+  min-height: 36px;
+  padding: 4px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--table-border-color, #ccc);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 0.8rem;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.pocket-toolbar button:disabled {
+  opacity: 0.55;
+}
+
+.pocket-output {
+  margin: 6px 0 20px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border-left: 3px solid var(--table-border-color, #ccc);
+  background: var(--quote-bg, rgba(127, 127, 127, 0.08));
+  font-family: var(--mono-font, monospace);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pocket-output.ok {
+  border-left-color: #2e7d32;
+}
+
+.pocket-output.fail {
+  border-left-color: #c62828;
+}
+
+.pocket-output.pending {
+  color: var(--fg-muted, #777);
+  font-style: italic;
+}
+
+/* ----------------------------------------------------------------- Tables */
+
+table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 6px 10px;
+  white-space: normal;
+}
+
+/* ------------------------------------------------------------------ Notes */
+
+blockquote {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0 8px 8px 0;
+}
+
+/* ------------------------------------------------------- Navigation chrome */
+
+.right-buttons .print,
+.right-buttons .edit,
+.right-buttons .github {
+  display: none;
+}
+
+.nav-chapters {
+  max-width: 50%;
+  font-size: 0.85em;
+  padding: 10px 12px;
+}
+
+@media (max-width: 700px) {
+  .nav-chapters {
+    position: static;
+    width: auto;
+    max-width: 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--table-border-color, #e0e0e0);
+    padding: 16px var(--page-padding);
+  }
+
+  .nav-wrapper {
+    padding-bottom: 0;
+  }
+
+  .nav-chapters .nav-chapter-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #menu-bar .icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.pocket-settings-button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: inherit;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0;
+}
+
+/* ------------------------------------------------------------------ Search */
+
+#searchbar {
+  font-size: 16px;
+}
+
+.searchresults-header,
+.searchresults-outer {
+  font-size: 0.95em;
+}
+
+/* ----------------------------------------------------------------- Quizzes */
+
+.quiz-placeholder {
+  margin: 2rem 0;
+}
+
+.quiz-placeholder .quiz,
+.quiz-placeholder .multiple-choice,
+.quiz-placeholder .short-answer {
+  max-width: 100%;
+}
+
+.quiz-placeholder button {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+/* ----------------------------------------------------------- Print/hidden  */
+
+@media print {
+  .pocket-settings-button,
+  .pocket-toolbar,
+  .pocket-output {
+    display: none !important;
+  }
+}

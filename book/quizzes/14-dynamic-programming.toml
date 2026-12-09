@@ -1,0 +1,129 @@
+# Quiz for src/14-dynamic-programming.md
+
+[[questions]]
+id = "ae7805c8-1c2f-4326-a742-60451ecd680f"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+def rob(nums):
+    prev2 = prev1 = 0
+    for x in nums:
+        prev2, prev1 = prev1, max(prev1, prev2 + x)
+    return prev1
+
+print(rob([4, 1, 2, 7, 5]))
+```
+"""
+answer.answer = "11"
+prompt.distractors = ["13", "12", "14"]
+context = """
+The two variables hold `dp[i-2]` and `dp[i-1]`. The optimal set is `4 + 7 = 11`
+(houses 0 and 3); taking `2 + 7 = 9` or `4 + 2 + 5 = 11` never beats it, and
+`1 + 7 + 5 = 13` is invalid because houses 1 and 3 are adjacent to 2 and 4.
+"""
+
+[[questions]]
+id = "1005080e-2052-4740-b448-4e09561a6e2b"
+type = "MultipleChoice"
+prompt.prompt = """
+This is 0/1 knapsack: each item may be taken **at most once**. What does it print?
+
+```python
+def knapsack(weights, values, capacity):
+    dp = [0] * (capacity + 1)
+    for i in range(len(weights)):
+        for c in range(weights[i], capacity + 1):
+            dp[c] = max(dp[c], dp[c - weights[i]] + values[i])
+    return dp[capacity]
+
+print(knapsack([2, 3], [3, 4], 6))
+```
+"""
+answer.answer = "9, but the correct 0/1 answer is 7"
+prompt.distractors = [
+    "7, the function is correct",
+    "9, and 9 is the correct answer",
+    "6, because the capacity is 6",
+]
+context = """
+The capacity loop runs **forwards**, so `dp[c - weight]` may already contain item `i`.
+That is unbounded knapsack, and it takes item 0 three times (`2 + 2 + 2`, value 9).
+Iterating `range(capacity, weights[i] - 1, -1)` reads only states from before item
+`i` was considered, giving the correct `2 + 3 = 5` with value 7.
+"""
+
+[[questions]]
+id = "6339dc94-7a60-49f9-aff5-54b4c7a53933"
+type = "MultipleChoice"
+prompt.prompt = """
+What is the time complexity of this LIS solution?
+
+```python
+def length_of_lis(nums):
+    dp = [1] * len(nums)
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[j] < nums[i]:
+                dp[i] = max(dp[i], dp[j] + 1)
+    return max(dp)
+```
+"""
+answer.answer = "O(n²)"
+prompt.distractors = ["O(n log n)", "O(n)", "O(2ⁿ)"]
+context = """
+The outer loop visits every index and the inner loop scans all the previous ones,
+so there are about `n² / 2` comparisons. The O(n log n) variant needs a binary search
+over the tails of the subsequences instead of the nested loop.
+"""
+
+[[questions]]
+id = "d2d8278a-b097-40ed-bc35-467183ffa1c0"
+type = "ShortAnswer"
+prompt.prompt = """
+What does this print?
+
+```python
+def unique_paths(m, n):
+    dp = [1] * n
+    for _ in range(1, m):
+        for j in range(1, n):
+            dp[j] += dp[j - 1]
+    return dp[-1]
+
+print(unique_paths(4, 3))
+```
+"""
+answer.answer = "10"
+context = """
+`dp` starts as `[1, 1, 1]`, which is the first row. Each later row accumulates from
+the left: `[1, 2, 3]`, `[1, 3, 6]`, `[1, 4, 10]`. The answer is `dp[-1] = 10`, the
+same as `C(4 + 3 - 2, 3 - 1) = C(5, 2)`.
+"""
+
+[[questions]]
+id = "c7fe967e-cf4f-4eb8-84ba-2ba76f4b08fe"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this return?
+
+```python
+def coin_change(coins, amount):
+    dp = [float("inf")] * (amount + 1)
+    dp[0] = 0
+    for coin in coins:
+        for x in range(coin, amount + 1):
+            dp[x] = min(dp[x], dp[x - coin] + 1)
+    return -1 if dp[amount] == float("inf") else dp[amount]
+
+print(coin_change([1, 3, 4], 6))
+```
+"""
+answer.answer = "2"
+prompt.distractors = ["3", "4", "-1"]
+context = """
+The optimal answer is `3 + 3`, two coins. A greedy choice of the largest coin would
+take `4 + 1 + 1` and return 3, which is why the DP compares every coin for every
+amount instead of committing to one.
+"""

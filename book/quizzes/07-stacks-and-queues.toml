@@ -1,0 +1,91 @@
+[[questions]]
+id = "bc1d3b7d-b40a-493b-8606-ce1d91fbaaa8"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+print(-7 // 2)
+print(int(-7 / 2))
+```
+"""
+answer.answer = "-4 then -3"
+prompt.distractors = ["-3 then -3", "-4 then -4", "-3 then -4"]
+context = """
+`//` floors toward negative infinity, so `-7 // 2` is `-4`. Reverse Polish Notation expects truncation toward zero (`-3`), which is why `eval_rpn` uses `int(a / b)` and not `a // b`.
+"""
+
+[[questions]]
+id = "d3f82933-877c-4d1c-bed4-74920b6c8255"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+def daily_temperatures(temps):
+    result = [0] * len(temps)
+    stack = []
+    for i, t in enumerate(temps):
+        while stack and temps[stack[-1]] < t:
+            j = stack.pop()
+            result[j] = i - j
+        stack.append(i)
+    return result
+
+print(daily_temperatures([30, 40, 35, 50, 60]))
+```
+"""
+answer.answer = "[1, 2, 1, 1, 0]"
+prompt.distractors = ["[1, 1, 1, 1, 0]", "[1, 2, 2, 1, 0]", "[0, 1, 1, 1, 0]"]
+context = """
+The stack holds the indices still waiting for a warmer day. `40` pops `30` (distance 1), `50` pops `35` (distance 1) and then `40` (distance 2), `60` pops `50` (distance 1), and the remaining indices stay at 0. Every index enters and leaves the stack once, so it runs in O(n).
+"""
+
+[[questions]]
+id = "defd8e88-3084-41be-b910-52bd388f52f0"
+type = "MultipleChoice"
+prompt.prompt = """
+Which single input makes this bracket checker return the **wrong** answer?
+
+```python
+def is_valid(s):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in s:
+        if ch in pairs:
+            if not stack or stack[-1] != pairs[ch]:
+                return False
+            stack.pop()
+        else:
+            stack.append(ch)
+    return True
+```
+"""
+answer.answer = "("
+prompt.distractors = ["(]", "([)]", ")"]
+context = """
+It returns `True` for `"("` because the final check is missing: opening brackets are still on the stack, so the function must end with `return not stack`. `"(]"`, `"([)]"` and `")"` are all rejected correctly by the mismatch / empty-stack checks inside the loop.
+"""
+
+[[questions]]
+id = "66636ab9-2139-4de4-8e53-ebaa1ce320f6"
+type = "MultipleChoice"
+prompt.prompt = """
+A queue is implemented with two stacks, `in_stack` for pushes and `out_stack` for pops, moving all elements over only when `out_stack` is empty. What is the amortized cost of one `pop`?
+"""
+answer.answer = "O(1) amortized"
+prompt.distractors = ["O(n) amortized", "O(log n)", "O(n) on every pop, with no improvement"]
+context = """
+An individual pop can move `n` elements, but each element is moved from `in_stack` to `out_stack` at most once in its lifetime. Spread over all operations the cost per pop is O(1), which is why the two-stack queue is used in interviews.
+"""
+
+[[questions]]
+id = "91b64448-4b44-4f36-927c-5397586531f1"
+type = "ShortAnswer"
+prompt.prompt = """
+Which class from the `collections` module gives you O(1) `append` and `popleft`, making it the right FIFO queue in Python?
+"""
+answer.answer = "deque"
+context = """
+`collections.deque` is a doubly linked list of blocks: `append` and `popleft` are O(1). A plain list used with `pop(0)` shifts every remaining element, which is O(n) per extraction.
+"""

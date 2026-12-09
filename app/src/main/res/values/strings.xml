@@ -1,0 +1,72 @@
+<resources>
+    <string name="app_name">Python Pocket</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_close">Close</string>
+
+    <string name="settings_section_execution">Running Python</string>
+    <string name="settings_toolchain_checking">Checking the bundled Python runtime…</string>
+    <string name="settings_toolchain_installing">Unpacking Python… %1$d MB</string>
+    <string name="settings_toolchain_ready">Python runs on this device. The book, quizzes and playground work offline.</string>
+    <string name="settings_toolchain_failed">The bundled Python runtime could not be installed.</string>
+    <string name="settings_toolchain_missing">This build does not include the on-device Python runtime.</string>
+
+    <string name="settings_section_reading">Reading</string>
+    <string name="settings_text_size">Text size</string>
+    <string name="settings_text_size_value">%1$d%%</string>
+    <string name="settings_clear_progress">Clear reading progress</string>
+    <string name="settings_clear_progress_summary">Forgets the last page and the scroll position of every chapter.</string>
+
+    <string name="settings_section_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_check_updates">Check for updates</string>
+    <string name="settings_updates_unavailable">Update checks are not configured in this build.</string>
+    <string name="settings_update_available">Version %1$s is available.</string>
+    <string name="settings_update_current">You are on the latest version.</string>
+    <string name="settings_update_open">Open release page</string>
+    <string name="settings_update_error">Could not check for updates.</string>
+    <string name="settings_licenses">Licenses and attribution</string>
+
+    <string name="licenses_title">Licenses and attribution</string>
+    <string name="licenses_body">Python Pocket is an unofficial study app for Python and coding-interview patterns.\n\nThe course text and quizzes were written for this app.\n\nThe app bundles CPython 3.14 and parts of the Termux userland. CPython is Copyright © Python Software Foundation and is distributed under the PSF License. OpenSSL, ncurses, readline, SQLite, zlib, bzip2, XZ Utils, zstd, libffi, GDBM and expat keep their own licenses; their notices travel with the bundled runtime.\n\nThis app is not affiliated with, endorsed by or sponsored by the Python Software Foundation, Amazon, or any other company mentioned in the lessons. “Python” and the Python logo are trademarks of the Python Software Foundation.\n\nThe app itself is free software under the MIT or Apache-2.0 license, at your option. Source code and build instructions are published with the project.</string>
+    <string name="licenses_close">Close</string>
+
+    <string name="book_missing_title">Book bundle not found</string>
+    <string name="book_missing_body">This build does not include the book content.\n\nBuild it with:\n\nscripts/build-book.ps1\n\nor on macOS/Linux:\n\nscripts/build-book.sh</string>
+    <string name="book_error_title">The page could not be loaded</string>
+    <string name="book_error_retry">Retry</string>
+
+    <string name="execution_timeout">The program did not finish in time.</string>
+    <string name="execution_invalid_response">The runner returned an unexpected response.</string>
+    <string name="execution_too_large">This snippet is too large to run.</string>
+    <string name="execution_local_unavailable">The on-device Python runtime is not installed in this build.</string>
+    <string name="execution_process_error">The program could not be started.</string>
+
+    <!-- Playground -->
+    <string name="playground_title">Playground</string>
+    <string name="playground_back">Book</string>
+    <string name="playground_projects">Projects</string>
+    <string name="playground_cancel">Cancel</string>
+    <string name="playground_run">Run</string>
+    <string name="playground_send">Send</string>
+    <string name="playground_stdin">Program input</string>
+    <string name="playground_no_toolchain">This build has no on-device Python runtime, so python3 will refuse to run. File commands still work.</string>
+    <string name="playground_open">Open the playground</string>
+    <string name="playground_unavailable">Install the full build to use the playground.</string>
+
+    <!-- Code editor -->
+    <string name="editor_back">Back</string>
+    <string name="editor_run">Run</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_files">Files</string>
+    <string name="editor_close">Close</string>
+    <string name="editor_no_files">No files here yet. Use `touch main.py` or `code main.py` in the terminal below.</string>
+    <string name="editor_saved">Saved</string>
+
+    <!-- Projects -->
+    <string name="projects_title">Projects</string>
+    <string name="projects_back">Back</string>
+    <string name="projects_delete">Delete</string>
+    <string name="projects_empty">No projects yet. In the playground, run: mkdir hello</string>
+    <string name="projects_usage">%1$s used · %2$s free</string>
+</resources>

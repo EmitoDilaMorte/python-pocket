@@ -1,0 +1,100 @@
+[[questions]]
+id = "98966a52-b615-44b1-b908-a62845ef7846"
+type = "MultipleChoice"
+prompt.prompt = """
+What does this print?
+
+```python
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+a = ListNode(1)
+b = ListNode(2)
+c = ListNode(3)
+a.next = b
+b.next = c
+a.next = c
+print(a.next.val, b.next.val)
+```
+"""
+answer.answer = "3 3"
+prompt.distractors = ["3 2", "1 2", "2 3"]
+context = """
+`a.next = c` only rewrites the pointer stored in `a`; node `b` still points to `c`. Since both `a.next` and `b.next` now reference `c`, the output is `3 3` — node `b` becomes unreachable from `a`, but it is not modified.
+"""
+
+[[questions]]
+id = "edb53b50-4eba-4226-bd7f-6edec1f48bed"
+type = "MultipleChoice"
+prompt.prompt = """
+The list is `1 -> 2 -> 3`. What does this print?
+
+```python
+def reverse_list(head):
+    prev = None
+    current = head
+    while current:
+        current.next = prev
+        prev = current
+        current = current.next
+    return prev
+
+head = ListNode(1, ListNode(2, ListNode(3)))
+print_list(reverse_list(head))
+```
+"""
+answer.answer = "1"
+prompt.distractors = ["3 2 1", "1 2 3", "2 1"]
+context = """
+The bug is missing `next_node = current.next` before the reassignment. Once `current.next = prev` runs, `current.next` is `None`, so the very next line sets `current = None` and the loop ends after one node. It prints just `1` — the rest of the list is lost.
+"""
+
+[[questions]]
+id = "f52db442-5e9a-411b-a354-baedc87f5918"
+type = "MultipleChoice"
+prompt.prompt = """
+For the list `1 -> 2 -> 3 -> 4`, what value does this return?
+
+```python
+def middle_node(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    return slow
+```
+"""
+answer.answer = "3"
+prompt.distractors = ["2", "4", "2 or 3, depending on the run"]
+context = """
+With an even number of nodes there are two middles and this template returns the **second** one. After two iterations `slow` sits on node `3` while `fast` has fallen off the end of the list, so the loop stops. Time O(n), space O(1).
+"""
+
+[[questions]]
+id = "78ee6a07-6acd-45ec-8818-2876028fa1ed"
+type = "MultipleChoice"
+prompt.prompt = """
+In `remove_nth_from_end`, `fast` starts at `dummy` and is advanced `n + 1` times instead of `n` before both pointers walk together. Why the extra step?
+"""
+answer.answer = "So `slow` stops on the node just before the one to delete"
+prompt.distractors = [
+  "So the loop runs exactly `n` times",
+  "So the `dummy` node is skipped",
+  "So a cycle in the list is detected",
+]
+context = """
+Deleting needs a pointer to the **predecessor** (`slow.next = slow.next.next`). The gap of `n + 1` nodes means that when `fast` reaches `None`, `slow` is exactly one node before the target. Starting from `dummy` also makes removing `head` a normal case.
+"""
+
+[[questions]]
+id = "938f49e3-48e7-4080-a197-e9d637dbaabe"
+type = "ShortAnswer"
+prompt.prompt = """
+What extra space does the fast/slow pointer algorithm `has_cycle` need, in big-O terms?
+"""
+answer.answer = "O(1)"
+context = """
+It keeps only two references, `slow` and `fast`, so the extra space is O(1) — that is the advantage over the alternative of storing every visited node in a set, which costs O(n) space.
+"""
