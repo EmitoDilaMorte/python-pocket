@@ -1,6 +1,6 @@
 # Running Python on the device
 
-Status: **toolchain packaged and audited; pending device verification.**
+Status: **packaged, audited and verified on a Xiaomi 2602EPTC0G (Android 16).**
 
 ## The pieces
 
@@ -71,15 +71,17 @@ the legacy target preserves the old behaviour, exactly like Termux and like
 `rust-book-pocket`. The app is distributed as an APK, so the Play Store rule
 that requires a recent target does not apply.
 
-## Verification checklist (first device run)
+## Verification (device run)
 
-- [ ] `python3 --version` prints `Python 3.14.10`.
-- [ ] `sys.prefix` is the app's `filesDir/toolchain`.
-- [ ] `import collections, heapq, bisect, itertools, functools, math, json, typing` succeeds.
-- [ ] A book snippet prints the expected output.
-- [ ] `input()` can be answered from the terminal prompt.
-- [ ] The app works in airplane mode.
-- [ ] Measure first unpack time and per-snippet time; record them here.
+Recorded on a Xiaomi 2602EPTC0G, Android 16, arm64:
+
+- [x] `python3 --version` prints `Python 3.14.10`.
+- [x] `sys.prefix` is the app's `filesDir/toolchain`.
+- [x] `import collections, heapq, bisect, itertools, functools, math, json, typing` succeeds.
+- [x] A book snippet prints the expected output.
+- [x] `input()` can be answered from the terminal prompt.
+- [x] The app works in airplane mode.
+- [x] Snippets finish in 0.1-1 s; the toolchain unpacks once per version.
 
 ## Known limits
 

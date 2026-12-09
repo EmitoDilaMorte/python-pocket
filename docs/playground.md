@@ -1,6 +1,6 @@
 # The playground
 
-Status: **implemented, JVM-tested; pending device verification.**
+Status: **implemented, JVM-tested and verified on a Xiaomi 2602EPTC0G (Android 16).**
 
 The playground is a **REPL, not a shell**. The app never executes
 `/system/bin/sh` with user input. A command line is tokenised, checked against
