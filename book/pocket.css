@@ -157,8 +157,53 @@ pre > .buttons button {
   touch-action: manipulation;
 }
 
+.pocket-toolbar button[hidden] {
+  display: none;
+}
+
 .pocket-toolbar button:disabled {
   opacity: 0.55;
+}
+
+/* ------------------------------------------------------- In-place editor */
+
+pre.pocket-editing {
+  padding: 0;
+  border: 1px solid var(--table-border-color, #ccc);
+}
+
+/* The copy button would copy the hidden original, not the edit. */
+pre.pocket-editing > .buttons {
+  display: none;
+}
+
+pre.pocket-edited {
+  box-shadow: inset 3px 0 0 var(--table-border-color, #999);
+}
+
+.pocket-editor {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--mono-font, monospace);
+  font-size: var(--pocket-code-font-size);
+  line-height: 1.45;
+  resize: vertical;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 4;
+  -webkit-text-size-adjust: 100%;
+}
+
+.pocket-editor:focus {
+  outline: 2px solid var(--table-border-color, #999);
+  outline-offset: -2px;
 }
 
 .pocket-output {

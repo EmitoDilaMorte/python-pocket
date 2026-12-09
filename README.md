@@ -14,8 +14,10 @@ mentioned in the lessons.
   patterns and a final cheat sheet.
 - **Run** buttons on complete Python blocks, executed by the bundled CPython
   interpreter (~0.1–1 s per snippet, offline).
-- **Edit** opens a block in the playground, a terminal plus a small editor with
-  projects, stdin support and file commands.
+- **Edit** turns a block into an in-place editor; **Run** then executes what you
+  typed and **Reset** restores the original. **Playground** copies the block
+  into the full playground, a terminal plus a small editor with projects, stdin
+  support and file commands.
 - Inline quizzes rendered by `mdbook-quiz`, with answers cached locally.
 - Search, themes, reading progress and text size.
 - A settings sheet with runtime status, reading options, update check and

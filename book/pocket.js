@@ -29,8 +29,132 @@
   }
 
   function codeOf(pre) {
+    var editor = pre.querySelector(".pocket-editor");
+    if (editor) {
+      return editor.value;
+    }
     var code = pre.querySelector("code");
     return code ? code.textContent || "" : "";
+  }
+
+  // ---------------------------------------------------------------------
+  // In-place editing
+  //
+  // The full playground is the right place for multi-file work, but most
+  // tweaks are one number or one line. Editing here keeps the reader on the
+  // page: the block turns into a textarea, Run reads the textarea, and the
+  // original text is kept so Reset can restore it.
+  // ---------------------------------------------------------------------
+
+  function autosize(editor) {
+    var lines = editor.value.split("\n").length;
+    editor.rows = Math.min(40, Math.max(3, lines + 1));
+  }
+
+  function isEditing(pre) {
+    return !!pre.querySelector(".pocket-editor");
+  }
+
+  /**
+   * Keeps the toolbar in sync with the block. The toolbar is inserted just
+   * before the `pre`, so it is reachable without another lookup table.
+   */
+  function refreshToolbar(pre) {
+    var toolbar = pre.previousElementSibling;
+    if (!toolbar || !toolbar.classList.contains("pocket-toolbar")) {
+      return;
+    }
+    var edited = pre.classList.contains("pocket-edited");
+    var editing = isEditing(pre);
+    var editButton = toolbar.querySelector("[data-action='edit']");
+    var resetButton = toolbar.querySelector("[data-action='reset']");
+    if (editButton) {
+      editButton.textContent = editing ? "Done" : "Edit";
+    }
+    if (resetButton) {
+      resetButton.hidden = !editing && !edited;
+    }
+  }
+
+  function startEditing(pre) {
+    if (isEditing(pre)) {
+      return;
+    }
+    var code = pre.querySelector("code");
+    if (!code) {
+      return;
+    }
+
+    if (typeof pre.pocketOriginal !== "string") {
+      pre.pocketOriginal = code.textContent || "";
+    }
+
+    var editor = document.createElement("textarea");
+    editor.className = "pocket-editor";
+    editor.value = code.textContent || "";
+    editor.spellcheck = false;
+    editor.setAttribute("autocapitalize", "off");
+    editor.setAttribute("autocomplete", "off");
+    editor.setAttribute("autocorrect", "off");
+    editor.setAttribute("wrap", "off");
+    editor.addEventListener("input", function () {
+      autosize(editor);
+    });
+    editor.addEventListener("keydown", function (event) {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        var runButton = pre.pocketRunButton;
+        if (runButton) {
+          runButton.click();
+        }
+      }
+    });
+
+    pre.pocketCode = code;
+    code.hidden = true;
+    pre.appendChild(editor);
+    pre.classList.add("pocket-editing");
+    autosize(editor);
+    editor.focus();
+    refreshToolbar(pre);
+  }
+
+  function stopEditing(pre) {
+    var editor = pre.querySelector(".pocket-editor");
+    if (!editor) {
+      return;
+    }
+    var value = editor.value;
+    editor.remove();
+    pre.classList.remove("pocket-editing");
+
+    var code = pre.pocketCode || pre.querySelector("code");
+    if (code) {
+      code.hidden = false;
+      if (value !== pre.pocketOriginal) {
+        // The highlighted spans are gone once the text is replaced, so the
+        // edited block shows plain text until the chapter is reloaded.
+        code.textContent = value;
+        pre.classList.add("pocket-edited");
+      }
+    }
+    pre.pocketCode = null;
+    refreshToolbar(pre);
+  }
+
+  function resetBlock(pre) {
+    if (typeof pre.pocketOriginal !== "string") {
+      return;
+    }
+    var code = pre.querySelector("code");
+    if (!code) {
+      return;
+    }
+    stopEditing(pre);
+    code.textContent = pre.pocketOriginal;
+    pre.classList.remove("pocket-edited");
+    delete pre.pocketOriginal;
+    refreshToolbar(pre);
   }
 
   function isRunnable(pre) {
@@ -155,21 +279,44 @@
     });
     toolbar.appendChild(runButton);
 
-    if (hasBridge && typeof bridge.openPlayground === "function") {
-      var editButton = button("Edit");
-      editButton.title = "Open this example in the playground";
-      editButton.addEventListener("click", function (event) {
-        event.preventDefault();
-        try {
-          bridge.openPlayground(codeOf(pre));
-        } catch (ignored) {
-          /* The reader can still copy the code. */
-        }
-      });
-      toolbar.appendChild(editButton);
-    }
+    var editButton = button("Edit");
+    editButton.dataset.action = "edit";
+    editButton.title = "Edit this example in place";
+    editButton.addEventListener("click", function (event) {
+      event.preventDefault();
+      if (isEditing(pre)) {
+        stopEditing(pre);
+      } else {
+        startEditing(pre);
+      }
+    });
+    toolbar.appendChild(editButton);
+
+    var resetButton = button("Reset");
+    resetButton.dataset.action = "reset";
+    resetButton.title = "Restore the original example";
+    resetButton.hidden = true;
+    resetButton.addEventListener("click", function (event) {
+      event.preventDefault();
+      resetBlock(pre);
+    });
+    toolbar.appendChild(resetButton);
+
+    var playgroundButton = button("Playground");
+    playgroundButton.title = "Open this example in the full playground";
+    playgroundButton.hidden = !(hasBridge && typeof bridge.openPlayground === "function");
+    playgroundButton.addEventListener("click", function (event) {
+      event.preventDefault();
+      try {
+        bridge.openPlayground(codeOf(pre));
+      } catch (ignored) {
+        /* The reader can still copy the code. */
+      }
+    });
+    toolbar.appendChild(playgroundButton);
 
     pre.parentNode.insertBefore(toolbar, pre);
+    refreshToolbar(pre);
   }
 
   function decorateBlocks() {

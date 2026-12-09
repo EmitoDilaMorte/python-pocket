@@ -49,6 +49,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -341,6 +343,15 @@ private fun TerminalPane(
 ) {
     val listState = rememberLazyListState()
     var input by rememberSaveable { mutableStateOf("") }
+    val promptFocus = remember { FocusRequester() }
+
+    // When a program starts waiting for stdin, put the cursor in the field so
+    // the reader can answer without hunting for it.
+    LaunchedEffect(state.acceptsStdin) {
+        if (state.acceptsStdin) {
+            runCatching { promptFocus.requestFocus() }
+        }
+    }
 
     LaunchedEffect(state.lines.size) {
         if (state.lines.isNotEmpty()) {
@@ -383,6 +394,7 @@ private fun TerminalPane(
                 else -> "help"
             },
             sendLabel = state.acceptsStdin,
+            focusRequester = promptFocus,
             onUp = {
                 if (!state.acceptsStdin) session.historyUp()?.let { input = it }
             },
@@ -412,6 +424,7 @@ private fun PromptRow(
     onSubmit: () -> Unit,
     onUp: () -> Unit,
     onDown: () -> Unit,
+    focusRequester: FocusRequester? = null,
     onFocusChange: (Boolean) -> Unit = {},
 ) {
     Row(
@@ -447,6 +460,13 @@ private fun PromptRow(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .then(
+                        if (focusRequester != null) {
+                            Modifier.focusRequester(focusRequester)
+                        } else {
+                            Modifier
+                        },
+                    )
                     .onFocusChanged { onFocusChange(it.isFocused) },
             )
             if (value.isEmpty()) {

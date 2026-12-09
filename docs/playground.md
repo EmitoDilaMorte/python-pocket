@@ -23,6 +23,21 @@ Every path the reader types is resolved by `PlaygroundPaths.resolve`, which
 canonicalises the result (following symlinks) and rejects anything that lands
 outside `projects/`. `~` means the playground root, never the process home.
 
+## Reading page
+
+Every complete code block in the book has a toolbar:
+
+- `Run` sends the block to the bundled interpreter and prints the output below
+  it.
+- `Edit` replaces the block with a textarea in place, so a one-line tweak does
+  not need the playground. `Run` then executes the edited text, `Done` leaves
+  the editor, and `Reset` restores the original block. `Ctrl`/`Cmd`+`Enter`
+  runs from the keyboard.
+- `Playground` copies the current text into the full editor below.
+
+The book toolbar never writes files: each run is a fresh temporary directory
+that is deleted afterwards.
+
 ## Split editor
 
 The playground is two panes: an editor above, the terminal below, separated by
